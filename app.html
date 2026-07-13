@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SharkMind — обучение</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Rubik:wght@400;500;600;700&display=swap&subset=cyrillic" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦈</text></svg>">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="logo" href="index.html"><span class="fin" id="hud-skin">🦈</span> SharkMind</a>
+    <div class="spacer"></div>
+    <div class="hud" id="hud" hidden>
+      <span class="fire" title="Серия дней">🔥 <b id="hud-streak">0</b></span>
+      <span class="xp" title="Опыт">⚡ <b id="hud-xp">0</b></span>
+      <span class="coins" title="Монеты">🪙 <b id="hud-coins">0</b></span>
+    </div>
+  </div>
+</header>
+
+<main class="app-main">
+  <div class="wrap">
+
+    <!-- РЕГИСТРАЦИЯ / ВХОД -->
+    <section id="view-auth" class="view">
+      <div class="auth-box">
+        <span style="font-size:3rem;display:inline-block;transform:scaleX(-1)">🦈</span>
+        <h2>Добро пожаловать!</h2>
+        <p>Придумай имя, выбери аватар — и в путь. Прогресс сохранится в этом браузере.</p>
+        <input id="reg-name" type="text" maxlength="20" placeholder="Твоё имя" autocomplete="name">
+        <div class="ava-pick" id="ava-pick"></div>
+        <button class="btn gold" id="btn-register" style="width:100%">Начать обучение 🚀</button>
+      </div>
+    </section>
+
+    <!-- ЛИЧНЫЙ КАБИНЕТ -->
+    <section id="view-dash" class="view">
+      <div class="dash-head">
+        <div class="dash-ava" id="dash-ava">🦈</div>
+        <div class="dash-info">
+          <h2 id="dash-name">…</h2>
+          <div class="lvl-title" id="dash-lvltitle">Уровень 1 · Новичок</div>
+          <div class="xp-bar"><i id="dash-xpbar" style="width:0%"></i></div>
+          <div class="xp-note" id="dash-xpnote"></div>
+        </div>
+        <button class="btn" id="btn-continue">Продолжить обучение ▶</button>
+      </div>
+
+      <div class="mascot-bubble"><div class="m" id="mascot-skin">🦈</div><div class="say" id="mascot-say">Сегодня покорим новую тему?</div></div>
+
+      <div class="dash-stats">
+        <div class="mini-stat"><div class="v" id="st-streak">0</div><div class="k">серия дней 🔥</div></div>
+        <div class="mini-stat"><div class="v" id="st-correct">0</div><div class="k">правильных ответов</div></div>
+        <div class="mini-stat"><div class="v" id="st-acc">0%</div><div class="k">средняя точность</div></div>
+        <div class="mini-stat"><div class="v" id="st-lessons">0</div><div class="k">уроков пройдено</div></div>
+        <div class="mini-stat"><div class="v" id="st-last">—</div><div class="k">последнее занятие</div></div>
+      </div>
+
+      <nav class="app-nav">
+        <button class="on" data-nav="dash">🗺️ Предметы</button>
+        <button data-nav="stats">📊 Статистика</button>
+        <button data-nav="ach">🏆 Достижения</button>
+        <button data-nav="shop">🛒 Магазин</button>
+        <button data-nav="rating">🥇 Рейтинг</button>
+      </nav>
+
+      <div class="subject-row" id="subject-row"></div>
+    </section>
+
+    <!-- КАРТА РАЗДЕЛОВ -->
+    <section id="view-map" class="view">
+      <div class="map-head">
+        <button class="btn ghost small" id="map-back">← Кабинет</button>
+        <h2 id="map-title">Предмет</h2>
+      </div>
+      <div class="mascot-bubble"><div class="m mascot-skin2">🦈</div><div class="say">Каждая новая глубина открывается после покорения предыдущей. Финальный экзамен ждёт на самом дне!</div></div>
+      <div class="depth-map" id="depth-map"></div>
+    </section>
+
+    <!-- ТЕОРИЯ -->
+    <section id="view-theory" class="view">
+      <div class="theory-box">
+        <div class="emoji" id="th-emoji">📖</div>
+        <h2 id="th-title">Тема</h2>
+        <div class="th-text" id="th-text"></div>
+        <div class="q-actions" style="justify-content:space-between">
+          <button class="btn ghost" id="th-back">← Карта</button>
+          <button class="btn gold" id="th-start">К заданиям →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- УРОК -->
+    <section id="view-lesson" class="view">
+      <div class="lesson-top">
+        <button class="quit" id="lesson-quit" title="Выйти из урока" aria-label="Выйти из урока">✕</button>
+        <div class="lesson-progress"><i id="lesson-bar" style="width:0%"></i></div>
+        <div class="exam-timer" id="exam-timer" hidden>⏱ 10:00</div>
+        <div class="hearts" id="lesson-xp">+0 XP</div>
+      </div>
+      <div class="q-card" id="q-card"></div>
+    </section>
+
+    <!-- РЕЗУЛЬТАТ УРОКА -->
+    <section id="view-result" class="view">
+      <div class="result-box" id="result-box"></div>
+    </section>
+
+    <!-- СТАТИСТИКА -->
+    <section id="view-stats" class="view">
+      <div class="map-head"><button class="btn ghost small" data-nav="dash">← Кабинет</button><h2>📊 Статистика</h2></div>
+      <h3 style="margin:8px 0 10px;font-size:.95rem;color:var(--sky)">Активность за 7 дней (XP)</h3>
+      <div class="chart-bars" id="chart-week"></div>
+      <div class="stat-tables" id="stat-tables"></div>
+    </section>
+
+    <!-- ДОСТИЖЕНИЯ -->
+    <section id="view-ach" class="view">
+      <div class="map-head"><button class="btn ghost small" data-nav="dash">← Кабинет</button><h2>🏆 Достижения</h2></div>
+      <div class="ach-grid" id="ach-grid"></div>
+    </section>
+
+    <!-- МАГАЗИН -->
+    <section id="view-shop" class="view">
+      <div class="map-head"><button class="btn ghost small" data-nav="dash">← Кабинет</button><h2>🛒 Магазин скинов</h2></div>
+      <p style="color:var(--mist);margin-bottom:20px">Трать монеты на новые образы маскота. Монеты выдаются за пройденные уроки.</p>
+      <div class="shop-grid" id="shop-grid"></div>
+    </section>
+
+    <!-- РЕЙТИНГ -->
+    <section id="view-rating" class="view">
+      <div class="map-head"><button class="btn ghost small" data-nav="dash">← Кабинет</button><h2>🥇 Рейтинг</h2></div>
+      <p style="color:var(--mist);margin-bottom:20px">Топ океана по опыту. Здесь и ты!</p>
+      <div class="board" id="rating-board"></div>
+    </section>
+
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
