@@ -247,7 +247,7 @@ $("#hud-sound").onclick = ()=>{
   toast("Звук: " + ({off:"выключен 🔇",normal:"обычный 🔉",full:"все звуки 🔊"}[S.soundLevel]));
 };
 
-const VIEWS = ["auth","dash","map","theory","lesson","result","stats","ach","shop","rating","train","marathon","entry","cheats","settings"];
+const VIEWS = ["auth","dash","map","theory","lesson","result","stats","ach","shop","rating","train","marathon","entry","cheats","settings","treasure"];
 function show(view){
   VIEWS.forEach(v => { const el=$("#view-"+v); if(el) el.classList.remove("active"); });
   $("#view-"+view).classList.add("active");
@@ -257,7 +257,8 @@ function show(view){
 const NAVFN = {
   dash: ()=>goDash(), stats: ()=>goStats(), ach: ()=>goAch(), shop: ()=>goShop(),
   rating: ()=>goRating(), train: ()=>goTrain(), marathon: ()=>goMarathon(),
-  entry: ()=>goEntry(), cheats: ()=>goCheats(), settings: ()=>goSettings()
+  entry: ()=>goEntry(), cheats: ()=>goCheats(), settings: ()=>goSettings(),
+  treasure: ()=>goTreasure()
 };
 document.addEventListener("click", e=>{
   const nav = e.target.closest("[data-nav]");
@@ -556,7 +557,7 @@ function startQTimer(){
     if(L.qTime<=5){ $("#exam-timer").classList.add("hurry"); sfx("tick"); }
     if(L.qTime<=0){
       stopQTimer();
-      settle(currentQ(), {ok:false, partial:0, mark:()=>{}, timeout:true});
+      settle(currentQ(), {ok:false, partial:0, user:"— (время вышло)", mark:()=>{}, timeout:true});
     }
   },1000);
 }
@@ -666,9 +667,9 @@ function renderSingle(card,q,R){
     if(sel<0) return null;
     if(q.type==="tf"){
       const ans = sel===0;
-      return { ok: ans===q.correct, partial:0, mark:()=>markOpts(opts,[q.correct?0:1],[sel]) };
+      return { ok: ans===q.correct, partial:0, user: options[sel], mark:()=>markOpts(opts,[q.correct?0:1],[sel]) };
     }
-    return { ok: sel===q.correct, partial:0, mark:()=>markOpts(opts,[q.correct],[sel]) };
+    return { ok: sel===q.correct, partial:0, user: options[sel], mark:()=>markOpts(opts,[q.correct],[sel]) };
   };
 }
 function renderMulti(card,q,R){
@@ -693,7 +694,8 @@ function renderMulti(card,q,R){
     const wrongPicked = [...sel].filter(i=>!right.has(i)).length;
     const ok = hit===right.size && wrongPicked===0;
     const partial = ok?0:Math.max(0, Math.round((hit - wrongPicked)/right.size*100));
-    return { ok, partial, mark:()=>markOpts(opts,[...right],[...sel]) };
+    const user = [...sel].sort((a,b)=>a-b).map(i=>q.options[i]).join(", ");
+    return { ok, partial, user, mark:()=>markOpts(opts,[...right],[...sel]) };
   };
 }
 function markOpts(opts, rightIdx, pickedIdx){
@@ -713,7 +715,7 @@ function renderInput(card,q,R){
   R.get = ()=>{
     if(!inp.value.trim()) return null;
     const ok = norm(inp.value)===norm(q.answer);
-    return { ok, partial:0, mark:()=>{
+    return { ok, partial:0, user: inp.value.trim(), mark:()=>{
       inp.disabled=true;
       inp.style.borderColor = ok?"var(--ok)":"var(--coral)";
       if(!ok && L.mode!=="entry") inp.value += `  →  правильно: ${q.answer}`;
@@ -747,7 +749,8 @@ function renderMatch(card,q){
         if(done===q.pairs.length){
           const ok = miss===0;
           const partial = ok?0:Math.max(0,Math.round((q.pairs.length-miss)/q.pairs.length*100));
-          settle(q,{ok,partial,mark:()=>{}});
+          const user = ok ? "все пары собраны без промахов" : `пары собраны, промахов: ${miss}`;
+          settle(q,{ok,partial,user,mark:()=>{}});
         }
       }else{
         miss++;
@@ -790,7 +793,7 @@ function renderOrder(card,q,R){
   R.get=()=>{
     if(picked.length!==q.items.length) return null;
     const ok = picked.every((t,i)=>t===q.items[i]);
-    return { ok, partial:0, mark:()=>{
+    return { ok, partial:0, user: picked.join(" → "), mark:()=>{
       list.querySelectorAll(".opt").forEach(x=>{
         x.disabled=true;
         const t=x.textContent.replace(/^\d+\.\s*/,"");
@@ -798,6 +801,19 @@ function renderOrder(card,q,R){
       });
     }};
   };
+}
+
+/* ---- правильный ответ текстом (для протокола) ---- */
+function rightText(q){
+  switch(q.type){
+    case "single": return q.options[q.correct];
+    case "tf":     return q.correct ? "Верно" : "Неверно";
+    case "multi":  return q.correct.map(i=>q.options[i]).join(", ");
+    case "gap": case "input": return String(q.answer);
+    case "match":  return q.pairs.map(p=>p[0]+" → "+p[1]).join(";  ");
+    case "order":  return q.items.join(" → ");
+  }
+  return "";
 }
 
 /* ---- банк «мои ошибки» ---- */
@@ -816,7 +832,7 @@ function settle(q, res){
 
   /* === ДЕМО-ВСТУПИТЕЛЬНЫЙ: без обратной связи, копим протокол === */
   if(L.mode==="entry"){
-    L.entryLog.push({ q, ok: !!res.ok, pts: L.entryCfg.points[L.idx] });
+    L.entryLog.push({ q, ok: !!res.ok, pts: L.entryCfg.points[L.idx], user: res.user || "—" });
     S.answered++; if(res.ok) S.correct++; else bankAdd(q._uid);
     save();
     L.idx++;
@@ -948,16 +964,29 @@ function finishSession(){
         <button class="btn ghost" id="res-dash">В кабинет</button>
         <button class="btn gold" id="res-retry">Ещё попытка 🔄</button>
       </div>`;
-    // протокол с разбором
-    let html = `<h3 style="margin:26px 0 12px;font-size:1.05rem">Протокол экзамена</h3>`;
+    // протокол: нажми на задание — увидишь свой ответ, правильный и разбор
+    let html = `<h3 style="margin:26px 0 4px;font-size:1.05rem">Протокол экзамена</h3>
+      <p style="color:var(--mist);font-size:.85rem;margin-bottom:12px">Нажми на любое задание, чтобы раскрыть подробности: твой ответ, правильный ответ, объяснение и разбор темы в 💎 Сокровище знаний.</p>`;
     L.entryLog.forEach((e,i)=>{
-      html += `<div class="er-item ${e.ok?"ok":"bad"}">
+      html += `<div class="er-item ${e.ok?"ok":"bad"}" data-er="${i}">
         <span class="er-pts">${e.ok?"+"+e.pts:"0"} / ${e.pts} б.</span>
-        <div class="er-q">№${i+1}. ${esc(e.q.q)}</div>
-        ${e.ok?"":`<div class="er-exp">💡 ${esc(e.q.explain)}</div>`}
+        <div class="er-q">№${i+1}. ${esc(e.q.q)} <span class="er-chev">▾</span></div>
+        <div class="er-detail">
+          ${e.q.visual?`<div class="q-visual">${e.q.visual}</div>`:""}
+          <div class="er-row ${e.ok?"good":"bad"}"><b>Твой ответ:</b> ${esc(e.user)} ${e.ok?"✅":"❌"}</div>
+          ${e.ok?"":`<div class="er-row good"><b>Правильный ответ:</b> ${esc(rightText(e.q))}</div>`}
+          <div class="er-exp">💡 ${esc(e.q.explain)}</div>
+          <button class="btn small ghost er-treasure" data-sec="${e.q._sec}">💎 Разобрать тему «${esc(e.q._secTitle)}» в Сокровище знаний</button>
+        </div>
       </div>`;
     });
     $("#entry-review").innerHTML = html;
+    $("#entry-review").onclick = ev=>{
+      const tBtn = ev.target.closest(".er-treasure");
+      if(tBtn){ sfx("click"); goTreasure(tBtn.dataset.sec); return; }
+      const item = ev.target.closest(".er-item");
+      if(item){ item.classList.toggle("open"); sfx("select"); }
+    };
     $("#res-dash").onclick=goDash;
     $("#res-retry").onclick=()=>startSession({mode:"entry"});
     show("result");
@@ -1320,6 +1349,78 @@ function goRating(){
       </div>`);
   });
   show("rating");
+}
+
+/* =========================================================
+   💎 СОКРОВИЩЕ ЗНАНИЙ
+========================================================= */
+let TRE = { subj:"rus", openSec:null };
+function treasureBlock(b){
+  if(b.type==="table"){
+    return `<div class="tre-block"><h4>📋 ${esc(b.title)}</h4>
+      <div class="tre-scroll"><table class="tre-table">
+        <thead><tr>${b.head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead>
+        <tbody>${b.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>
+      </table></div></div>`;
+  }
+  if(b.type==="example"){
+    return `<div class="tre-block tre-ex"><h4>🧩 ${esc(b.title)}</h4>
+      <div class="tre-task">${esc(b.task)}</div>
+      <ol class="tre-steps">${b.steps.map(st=>`<li>${esc(st)}</li>`).join("")}</ol>
+      <div class="tre-ans">✅ Ответ: ${esc(b.answer)}</div></div>`;
+  }
+  return `<div class="tre-block"><h4>📖 ${esc(b.title)}</h4>
+    <ul class="tre-lines">${b.lines.map(l=>`<li>${esc(l)}</li>`).join("")}</ul></div>`;
+}
+function goTreasure(secId){
+  if(secId){
+    const owner = SUBJECTS.find(s=>s.sections.some(x=>x.id===secId));
+    if(owner){ TRE.subj = owner.id; TRE.openSec = secId; }
+  }
+  const sr=$("#tre-subjects"); sr.innerHTML="";
+  SUBJECTS.forEach(sub=>{
+    const b=document.createElement("button");
+    b.className="pill"+(TRE.subj===sub.id?" on":"");
+    b.textContent=`${sub.icon} ${sub.title}`;
+    b.onclick=()=>{ TRE.subj=sub.id; TRE.openSec=null; sfx("click"); goTreasure(); };
+    sr.appendChild(b);
+  });
+  const list=$("#tre-list"); list.innerHTML="";
+  const sub = SUBJECTS.find(s=>s.id===TRE.subj);
+  sub.sections.forEach(sec=>{
+    const t = TREASURE[sec.id];
+    if(!t) return;
+    const open = TRE.openSec===sec.id;
+    const el=document.createElement("div");
+    el.className="tre-sec"+(open?" open":"");
+    el.innerHTML=`
+      <button class="tre-head" type="button">
+        <span class="tre-emoji">${sec.emoji}</span>
+        <span class="tre-title">${esc(sec.title)}</span>
+        <span class="er-chev">▾</span>
+      </button>
+      <div class="tre-body">
+        <p class="tre-intro">${esc(t.intro)}</p>
+        ${t.blocks.map(treasureBlock).join("")}
+        <div class="q-actions" style="justify-content:flex-start">
+          <button class="btn small gold tre-train" data-sec="${sec.id}">🎯 Потренировать эту тему</button>
+        </div>
+      </div>`;
+    el.querySelector(".tre-head").onclick=()=>{
+      TRE.openSec = open && TRE.openSec===sec.id ? null : sec.id;
+      sfx("select"); goTreasure();
+    };
+    el.querySelector(".tre-train").onclick=()=>{
+      curSubj = sub;
+      startSession({mode:"train", pool:[...sec.questions], count:Math.min(10,sec.questions.length)});
+    };
+    list.appendChild(el);
+  });
+  show("treasure");
+  if(TRE.openSec){
+    const openEl = list.querySelector(".tre-sec.open");
+    if(openEl) setTimeout(()=>openEl.scrollIntoView({behavior:"smooth",block:"start"}),80);
+  }
 }
 
 /* =========================================================

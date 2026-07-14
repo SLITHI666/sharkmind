@@ -70,6 +70,7 @@
         <button data-nav="marathon">🏃 Марафон</button>
         <button data-nav="entry">🏛️ Демо-экзамен</button>
         <button data-nav="cheats">📜 Шпаргалки</button>
+        <button data-nav="treasure">💎 Сокровище</button>
         <button data-nav="stats">📊 Статистика</button>
         <button data-nav="ach">🏆 Награды</button>
         <button data-nav="shop">🛒 Магазин</button>
@@ -98,6 +99,11 @@
           <div class="mc-ico">📜</div>
           <div><div class="mc-t">Шпаргалки</div>
           <div class="mc-d">Все формулы и правила по разделам — можно распечатать</div></div>
+        </div>
+        <div class="mode-card" data-nav="treasure">
+          <div class="mc-ico">💎</div>
+          <div><div class="mc-t">Сокровище знаний</div>
+          <div class="mc-d">Разборы всех тем: таблицы, пошаговые примеры, «как решать»</div></div>
         </div>
       </div>
 
@@ -199,6 +205,14 @@
       <div class="cheat-grid" id="ch-grid"></div>
     </section>
 
+    <!-- СОКРОВИЩЕ ЗНАНИЙ -->
+    <section id="view-treasure" class="view">
+      <div class="map-head"><button class="btn ghost small" data-nav="dash">← Кабинет</button><h2>💎 Сокровище знаний</h2></div>
+      <p style="color:var(--mist);margin-bottom:16px">Клад глубин: по каждой теме — как решать, таблицы и пошагово разобранные примеры. Открывай тему, изучай и сразу закрепляй тренировкой.</p>
+      <div class="pill-row" id="tre-subjects" style="margin-bottom:16px"></div>
+      <div id="tre-list"></div>
+    </section>
+
     <!-- СТАТИСТИКА -->
     <section id="view-stats" class="view">
       <div class="map-head"><button class="btn ghost small" data-nav="dash">← Кабинет</button><h2>📊 Статистика</h2></div>
@@ -275,6 +289,7 @@
 <script src="js/data.js"></script>
 <script src="js/tasks-extra.js"></script>
 <script src="js/cheats.js"></script>
+<script src="js/treasure.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>

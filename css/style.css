@@ -474,3 +474,66 @@ footer{border-top:1px solid var(--line);padding:26px 0 60px;color:var(--mist);fo
 .pill:focus-visible,.check-item:focus-visible,.mode-card:focus-visible,.opt:focus-visible{
   outline:2px solid var(--gold);outline-offset:2px;
 }
+
+/* =========================================================
+   ОБНОВЛЕНИЕ 4: раскрывающийся протокол и Сокровище знаний
+========================================================= */
+
+/* протокол демо-экзамена: раскрытие */
+.er-item{cursor:pointer;transition:border-color .15s}
+.er-item:hover{border-color:var(--sky)}
+.er-chev{display:inline-block;color:var(--mist);font-size:.8rem;transition:transform .2s;margin-left:6px}
+.er-item.open .er-chev{transform:rotate(180deg)}
+.er-detail{display:none;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.er-item.open .er-detail{display:block;animation:viewin .2s ease}
+.er-row{font-size:.88rem;margin-bottom:7px;padding:8px 12px;border-radius:10px}
+.er-row.good{background:rgba(62,220,151,.09);border:1px solid rgba(62,220,151,.35)}
+.er-row.bad{background:rgba(255,107,107,.09);border:1px solid rgba(255,107,107,.35)}
+.er-detail .er-exp{margin:8px 0 12px}
+.er-treasure{white-space:normal;text-align:left;line-height:1.35}
+
+/* сокровище знаний */
+.tre-sec{background:var(--water);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.tre-sec.open{border-color:var(--gold)}
+.tre-head{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  background:none;border:none;color:var(--foam);padding:16px 20px;font-size:1rem;font-weight:700;cursor:pointer;
+}
+.tre-head:hover{background:rgba(47,211,198,.05)}
+.tre-emoji{font-size:1.4rem}
+.tre-title{flex:1}
+.tre-sec.open .tre-head .er-chev{transform:rotate(180deg)}
+.tre-body{display:none;padding:0 20px 20px}
+.tre-sec.open .tre-body{display:block;animation:viewin .2s ease}
+.tre-intro{color:var(--mist);font-size:.9rem;margin-bottom:16px;padding:12px 14px;border-left:3px solid var(--gold);background:rgba(255,210,63,.05);border-radius:0 10px 10px 0}
+.tre-block{margin-bottom:18px}
+.tre-block h4{font-size:.92rem;color:var(--sky);margin-bottom:10px}
+.tre-lines{list-style:none}
+.tre-lines li{padding:6px 0 6px 18px;position:relative;font-size:.9rem;border-bottom:1px dashed rgba(27,74,115,.5)}
+.tre-lines li:last-child{border:none}
+.tre-lines li::before{content:"◆";position:absolute;left:0;color:var(--cyan);font-size:.55rem;top:11px}
+
+/* таблицы */
+.tre-scroll{overflow-x:auto}
+.tre-table{width:100%;border-collapse:collapse;font-size:.85rem;min-width:420px}
+.tre-table th{
+  background:rgba(47,211,198,.1);color:var(--cyan);text-align:left;
+  padding:9px 12px;border:1px solid var(--line);font-weight:700;white-space:nowrap;
+}
+.tre-table td{padding:8px 12px;border:1px solid var(--line);color:var(--foam);vertical-align:top}
+.tre-table tr:nth-child(even) td{background:rgba(9,36,58,.5)}
+
+/* разобранный пример */
+.tre-ex{
+  background:linear-gradient(180deg,rgba(255,210,63,.05),rgba(47,211,198,.04));
+  border:1px solid rgba(255,210,63,.35);border-radius:14px;padding:16px 18px;
+}
+.tre-ex h4{color:var(--gold)}
+.tre-task{
+  font-weight:600;font-size:.92rem;margin-bottom:10px;white-space:pre-line;
+  background:var(--deep);border-radius:10px;padding:10px 14px;border:1px solid var(--line);
+}
+.tre-steps{margin:0 0 12px 20px;font-size:.88rem}
+.tre-steps li{margin-bottom:7px;padding-left:4px}
+.tre-steps li::marker{color:var(--cyan);font-weight:700}
+.tre-ans{font-weight:800;color:var(--ok);font-size:.92rem}
