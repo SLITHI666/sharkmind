@@ -19,6 +19,7 @@
       <span class="fire" title="Серия дней">🔥 <b id="hud-streak">0</b></span>
       <span class="xp" title="Опыт">⚡ <b id="hud-xp">0</b></span>
       <span class="coins" title="Монеты">🪙 <b id="hud-coins">0</b></span>
+      <button class="icon-btn" id="hud-sound" title="Звук вкл/выкл">🔊</button>
     </div>
   </div>
 </header>
@@ -26,12 +27,12 @@
 <main class="app-main">
   <div class="wrap">
 
-    <!-- РЕГИСТРАЦИЯ / ВХОД -->
+    <!-- РЕГИСТРАЦИЯ -->
     <section id="view-auth" class="view">
       <div class="auth-box">
         <span style="font-size:3rem;display:inline-block;transform:scaleX(-1)">🦈</span>
         <h2>Добро пожаловать!</h2>
-        <p>Придумай имя, выбери аватар — и в путь. Прогресс сохранится в этом браузере.</p>
+        <p>Придумай имя, выбери аватар — и в путь. Прогресс сохранится в этом браузере (а перенести его на другое устройство можно через ⚙️ Настройки).</p>
         <input id="reg-name" type="text" maxlength="20" placeholder="Твоё имя" autocomplete="name">
         <div class="ava-pick" id="ava-pick"></div>
         <button class="btn gold" id="btn-register" style="width:100%">Начать обучение 🚀</button>
@@ -40,6 +41,8 @@
 
     <!-- ЛИЧНЫЙ КАБИНЕТ -->
     <section id="view-dash" class="view">
+      <div class="countdown" id="countdown"></div>
+
       <div class="dash-head">
         <div class="dash-ava" id="dash-ava">🦈</div>
         <div class="dash-info">
@@ -62,13 +65,43 @@
       </div>
 
       <nav class="app-nav">
-        <button class="on" data-nav="dash">🗺️ Предметы</button>
+        <button class="on" data-nav="dash">🗺️ Курс</button>
+        <button data-nav="train">🎯 Тренировка</button>
+        <button data-nav="marathon">🏃 Марафон</button>
+        <button data-nav="entry">🏛️ Демо-экзамен</button>
+        <button data-nav="cheats">📜 Шпаргалки</button>
         <button data-nav="stats">📊 Статистика</button>
-        <button data-nav="ach">🏆 Достижения</button>
+        <button data-nav="ach">🏆 Награды</button>
         <button data-nav="shop">🛒 Магазин</button>
         <button data-nav="rating">🥇 Рейтинг</button>
+        <button data-nav="settings">⚙️</button>
       </nav>
 
+      <h3 class="row-title">🚀 Режимы подготовки <span class="new-tag">новое</span></h3>
+      <div class="mode-strip">
+        <div class="mode-card" data-nav="entry">
+          <div class="mc-ico">🏛️</div>
+          <div><div class="mc-t">Демо-вступительный экзамен</div>
+          <div class="mc-d">Как на настоящем: 45 минут, 100-балльная шкала, официальные критерии оценки</div></div>
+        </div>
+        <div class="mode-card" data-nav="train">
+          <div class="mc-ico">🎯</div>
+          <div><div class="mc-t">Свободная тренировка</div>
+          <div class="mc-d">Любые разделы, свои ошибки, профи-режим с таймером</div></div>
+        </div>
+        <div class="mode-card" data-nav="marathon">
+          <div class="mc-ico">🏃</div>
+          <div><div class="mc-t">Марафон</div>
+          <div class="mc-d">Вопросы без конца, 3 жизни — поставь рекорд!</div></div>
+        </div>
+        <div class="mode-card" data-nav="cheats">
+          <div class="mc-ico">📜</div>
+          <div><div class="mc-t">Шпаргалки</div>
+          <div class="mc-d">Все формулы и правила по разделам — можно распечатать</div></div>
+        </div>
+      </div>
+
+      <h3 class="row-title">🗺️ Карта курса — основной путь, разделы по порядку</h3>
       <div class="subject-row" id="subject-row"></div>
     </section>
 
@@ -78,7 +111,7 @@
         <button class="btn ghost small" id="map-back">← Кабинет</button>
         <h2 id="map-title">Предмет</h2>
       </div>
-      <div class="mascot-bubble"><div class="m mascot-skin2">🦈</div><div class="say">Каждая новая глубина открывается после покорения предыдущей. Финальный экзамен ждёт на самом дне!</div></div>
+      <div class="mascot-bubble"><div class="m mascot-skin2">🦈</div><div class="say">Каждая новая глубина открывается после покорения предыдущей. А в 🎯 Тренировке можно заниматься любым разделом без ограничений!</div></div>
       <div class="depth-map" id="depth-map"></div>
     </section>
 
@@ -95,20 +128,75 @@
       </div>
     </section>
 
-    <!-- УРОК -->
+    <!-- СВОБОДНАЯ ТРЕНИРОВКА -->
+    <section id="view-train" class="view">
+      <div class="map-head"><button class="btn ghost small" data-nav="dash">← Кабинет</button><h2>🎯 Свободная тренировка</h2></div>
+      <p style="color:var(--mist);margin-bottom:18px">Никакой линейности: выбирай предмет, любые разделы и тренируйся сколько хочешь. Ошибки здесь тоже возвращаются в конце.</p>
+      <div class="train-box">
+        <h3>1. Предмет</h3>
+        <div class="pill-row" id="tr-subjects"></div>
+        <h3>2. Разделы <button class="link-btn" id="tr-all">выбрать все</button></h3>
+        <div class="check-grid" id="tr-sections"></div>
+        <h3>3. Сколько заданий</h3>
+        <div class="pill-row" id="tr-count">
+          <button class="pill on" data-v="7">7</button>
+          <button class="pill" data-v="12">12</button>
+          <button class="pill" data-v="20">20</button>
+          <button class="pill" data-v="30">30</button>
+        </div>
+        <h3>4. Режим</h3>
+        <div class="pill-row" id="tr-mode">
+          <button class="pill on" data-v="normal">🙂 Обычный</button>
+          <button class="pill" data-v="pro">😎 Профи: только сложные · 30 сек на вопрос · ×1.5 XP</button>
+        </div>
+        <div class="q-actions" style="justify-content:space-between;margin-top:26px">
+          <button class="btn ghost" id="tr-errors">🔧 Мои ошибки (<span id="tr-errcount">0</span>)</button>
+          <button class="btn gold" id="tr-start">Начать тренировку 🚀</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- МАРАФОН -->
+    <section id="view-marathon" class="view">
+      <div class="map-head"><button class="btn ghost small" data-nav="dash">← Кабинет</button><h2>🏃 Марафон</h2></div>
+      <p style="color:var(--mist);margin-bottom:18px">Вопросы идут без остановки, пока не сгорят три жизни ❤️. Каждый верный ответ — очко и монеты. Побей свой рекорд!</p>
+      <div class="subject-row" id="marathon-row"></div>
+    </section>
+
+    <!-- ДЕМО-ВСТУПИТЕЛЬНЫЙ -->
+    <section id="view-entry" class="view">
+      <div class="map-head"><button class="btn ghost small" data-nav="dash">← Кабинет</button><h2>🏛️ Демо-вступительный экзамен</h2></div>
+      <p style="color:var(--mist);margin-bottom:18px">Формат и баллы — по официальным «Правилам проведения и критериям оценки» ЭТИ СГТУ 2026 года: 45 минут, 100-балльная шкала, своя «стоимость» каждого задания. Обратной связи во время экзамена нет — как на настоящем. Разбор ошибок — в конце.</p>
+      <div class="subject-row" id="entry-row"></div>
+    </section>
+
+    <!-- УРОК / ТРЕНИРОВКА / МАРАФОН / ЭКЗАМЕН -->
     <section id="view-lesson" class="view">
       <div class="lesson-top">
-        <button class="quit" id="lesson-quit" title="Выйти из урока" aria-label="Выйти из урока">✕</button>
+        <button class="quit" id="lesson-quit" title="Выйти" aria-label="Выйти">✕</button>
         <div class="lesson-progress"><i id="lesson-bar" style="width:0%"></i></div>
-        <div class="exam-timer" id="exam-timer" hidden>⏱ 10:00</div>
+        <div class="exam-timer" id="exam-timer" hidden>⏱ 45:00</div>
         <div class="hearts" id="lesson-xp">+0 XP</div>
       </div>
       <div class="q-card" id="q-card"></div>
     </section>
 
-    <!-- РЕЗУЛЬТАТ УРОКА -->
+    <!-- РЕЗУЛЬТАТ -->
     <section id="view-result" class="view">
       <div class="result-box" id="result-box"></div>
+      <div class="entry-review" id="entry-review"></div>
+    </section>
+
+    <!-- ШПАРГАЛКИ -->
+    <section id="view-cheats" class="view">
+      <div class="map-head"><button class="btn ghost small" data-nav="dash">← Кабинет</button><h2>📜 Шпаргалки</h2></div>
+      <p style="color:var(--mist);margin-bottom:16px">Всё самое нужное — формулы, правила, таблицы. Учи здесь, скачивай и распечатывай для подготовки. На сам экзамен шпаргалки брать нельзя — так что цель: выучить так, чтобы они были в голове! 🧠</p>
+      <div class="pill-row" id="ch-subjects" style="margin-bottom:14px"></div>
+      <div class="q-actions" style="justify-content:flex-start;margin-bottom:20px">
+        <button class="btn small" id="ch-print">🖨️ Печать / сохранить в PDF</button>
+        <button class="btn small ghost" id="ch-download">⬇️ Скачать файл для печати</button>
+      </div>
+      <div class="cheat-grid" id="ch-grid"></div>
     </section>
 
     <!-- СТАТИСТИКА -->
@@ -128,7 +216,7 @@
     <!-- МАГАЗИН -->
     <section id="view-shop" class="view">
       <div class="map-head"><button class="btn ghost small" data-nav="dash">← Кабинет</button><h2>🛒 Магазин скинов</h2></div>
-      <p style="color:var(--mist);margin-bottom:20px">Трать монеты на новые образы маскота. Монеты выдаются за пройденные уроки.</p>
+      <p style="color:var(--mist);margin-bottom:20px">Трать монеты на новые образы маскота. Монеты выдаются за уроки, тренировки и марафоны.</p>
       <div class="shop-grid" id="shop-grid"></div>
     </section>
 
@@ -139,12 +227,58 @@
       <div class="board" id="rating-board"></div>
     </section>
 
+    <!-- НАСТРОЙКИ -->
+    <section id="view-settings" class="view">
+      <div class="map-head"><button class="btn ghost small" data-nav="dash">← Кабинет</button><h2>⚙️ Настройки</h2></div>
+
+      <div class="settings-grid">
+        <div class="stat-block">
+          <h3>🔊 Звук</h3>
+          <p class="set-note">Сколько звуков играть:</p>
+          <div class="pill-row" id="set-sound-level"></div>
+          <p class="set-note" style="margin-top:14px">Тематика звуков:</p>
+          <div class="pill-row" id="set-sound-theme"></div>
+          <button class="btn small ghost" id="set-sound-test" style="margin-top:14px">▶ Проверить звук</button>
+        </div>
+
+        <div class="stat-block">
+          <h3>☁️ Аккаунт и облако (Firebase)</h3>
+          <div id="cloud-box"></div>
+        </div>
+
+        <div class="stat-block">
+          <h3>📤 Перенос прогресса на другое устройство</h3>
+          <p class="set-note">Сайт хранит прогресс в браузере. Чтобы продолжить на телефоне или другом компьютере: скачай файл прогресса здесь и загрузи его там (или скопируй код).</p>
+          <div class="q-actions" style="justify-content:flex-start">
+            <button class="btn small" id="set-export">⬇️ Скачать файл прогресса</button>
+            <button class="btn small ghost" id="set-copy">📋 Скопировать код</button>
+          </div>
+          <p class="set-note" style="margin-top:14px">Загрузить прогресс:</p>
+          <input type="file" id="set-import-file" accept=".json" style="margin-bottom:10px;color:var(--mist)">
+          <textarea id="set-import-code" class="code-area" placeholder="…или вставь сюда код прогресса"></textarea>
+          <button class="btn small gold" id="set-import" style="margin-top:10px">Загрузить прогресс</button>
+        </div>
+
+        <div class="stat-block">
+          <h3>🧨 Сброс</h3>
+          <p class="set-note">Удалить весь прогресс на этом устройстве и начать заново.</p>
+          <button class="btn small ghost" id="set-reset" style="border-color:var(--coral);color:var(--coral)">Сбросить прогресс</button>
+        </div>
+      </div>
+    </section>
+
   </div>
 </main>
 
 <div class="toast" id="toast"></div>
 
 <script src="js/data.js"></script>
+<script src="js/tasks-extra.js"></script>
+<script src="js/cheats.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="js/firebase.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
