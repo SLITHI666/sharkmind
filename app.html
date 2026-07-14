@@ -77,6 +77,7 @@
         <button data-nav="settings">⚙️</button>
       </nav>
 
+      <h3 class="row-title">🚀 Режимы подготовки <span class="new-tag">новое</span></h3>
       <div class="mode-strip">
         <div class="mode-card" data-nav="entry">
           <div class="mc-ico">🏛️</div>
@@ -93,9 +94,14 @@
           <div><div class="mc-t">Марафон</div>
           <div class="mc-d">Вопросы без конца, 3 жизни — поставь рекорд!</div></div>
         </div>
+        <div class="mode-card" data-nav="cheats">
+          <div class="mc-ico">📜</div>
+          <div><div class="mc-t">Шпаргалки</div>
+          <div class="mc-d">Все формулы и правила по разделам — можно распечатать</div></div>
+        </div>
       </div>
 
-      <h3 class="row-title">Карта курса — учись по порядку</h3>
+      <h3 class="row-title">🗺️ Карта курса — основной путь, разделы по порядку</h3>
       <div class="subject-row" id="subject-row"></div>
     </section>
 
@@ -228,8 +234,16 @@
       <div class="settings-grid">
         <div class="stat-block">
           <h3>🔊 Звук</h3>
-          <p class="set-note">Звуковые эффекты за ответы, монеты и уровни.</p>
-          <button class="btn small" id="set-sound">Звук: вкл</button>
+          <p class="set-note">Сколько звуков играть:</p>
+          <div class="pill-row" id="set-sound-level"></div>
+          <p class="set-note" style="margin-top:14px">Тематика звуков:</p>
+          <div class="pill-row" id="set-sound-theme"></div>
+          <button class="btn small ghost" id="set-sound-test" style="margin-top:14px">▶ Проверить звук</button>
+        </div>
+
+        <div class="stat-block">
+          <h3>☁️ Аккаунт и облако (Firebase)</h3>
+          <div id="cloud-box"></div>
         </div>
 
         <div class="stat-block">
@@ -259,7 +273,12 @@
 <div class="toast" id="toast"></div>
 
 <script src="js/data.js"></script>
+<script src="js/tasks-extra.js"></script>
 <script src="js/cheats.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="js/firebase.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

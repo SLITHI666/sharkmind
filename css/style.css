@@ -419,3 +419,58 @@ footer{border-top:1px solid var(--line);padding:26px 0 60px;color:var(--mist);fo
 .depth-map .fish{position:absolute;font-size:1.1rem;opacity:.5;pointer-events:none;animation:fishfloat 7s ease-in-out infinite}
 @keyframes fishfloat{0%,100%{transform:translateX(0)}50%{transform:translateX(-14px) translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){.depth-map .fish{animation:none}}
+
+/* =========================================================
+   ОБНОВЛЕНИЕ 3: визуальные задачи и полировка
+========================================================= */
+
+/* SVG-иллюстрация в задании */
+.q-visual{margin:16px 0 4px}
+.q-visual svg{
+  display:block;max-width:380px;width:100%;height:auto;
+  background:linear-gradient(180deg,rgba(6,26,43,.65),rgba(9,36,58,.65));
+  border:1px solid var(--line);border-radius:14px;padding:12px;
+}
+
+/* бейдж «новое» */
+.new-tag{
+  display:inline-block;background:var(--gold);color:#0B2B45;font-size:.62rem;
+  font-weight:800;border-radius:100px;padding:3px 9px;vertical-align:middle;
+  margin-left:8px;letter-spacing:.5px;text-transform:uppercase;
+}
+
+/* карточки режимов: акцентная полоса и стрелка */
+.mode-card{position:relative;overflow:hidden}
+.mode-card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,var(--gold),var(--cyan));opacity:0;transition:.15s;
+}
+.mode-card:hover::before{opacity:1}
+.mode-card::after{
+  content:"→";position:absolute;right:14px;top:50%;transform:translate(6px,-50%);
+  color:var(--gold);opacity:0;transition:.15s;font-weight:800;
+}
+.mode-card:hover::after{opacity:1;transform:translate(0,-50%)}
+
+/* тег в мета-строке демо-экзамена (на случай отсутствия в приложении) */
+.entry-meta .tag, #view-entry .tag{
+  background:rgba(47,211,198,.1);color:var(--cyan);border:1px solid rgba(47,211,198,.4);
+  border-radius:100px;padding:4px 12px;font-size:.74rem;font-weight:600;display:inline-block;
+}
+
+/* шпаргалки: hover и нумерация */
+.cheat{transition:transform .15s,border-color .15s}
+.cheat:hover{transform:translateY(-3px);border-color:var(--cyan)}
+
+/* заголовки блоков настроек */
+.stat-block h3{display:flex;align-items:center;gap:6px}
+
+/* мягкое появление view */
+.view.active{animation:viewin .25s ease}
+@keyframes viewin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view.active{animation:none}}
+
+/* приятный фокус для клавиатуры */
+.pill:focus-visible,.check-item:focus-visible,.mode-card:focus-visible,.opt:focus-visible{
+  outline:2px solid var(--gold);outline-offset:2px;
+}

@@ -22,7 +22,8 @@ const DEFAULT_STATE = () => ({
   exams: [],             // итоговые по предмету
   entries: [],           // демо-вступительные {subj,score,pass,date}
   marathonBest: {},      // subjId -> рекорд
-  sound: true,
+  soundLevel: "normal",  // off | normal | full
+  soundTheme: "sea",     // sea | classic
   perfectDone: false
 });
 
@@ -30,11 +31,21 @@ let S = load();
 function load(){
   try{
     const raw = localStorage.getItem("sharkmind");
-    if(raw) return Object.assign(DEFAULT_STATE(), JSON.parse(raw));
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(typeof parsed.sound === "boolean"){ // миграция со старой версии
+        parsed.soundLevel = parsed.sound ? "normal" : "off";
+        delete parsed.sound;
+      }
+      return Object.assign(DEFAULT_STATE(), parsed);
+    }
   }catch(e){ console.error("Не удалось прочитать сохранение", e); }
   return DEFAULT_STATE();
 }
-function save(){ try{ localStorage.setItem("sharkmind", JSON.stringify(S)); }catch(e){ console.error(e); } }
+function save(){
+  try{ localStorage.setItem("sharkmind", JSON.stringify(S)); }catch(e){ console.error(e); }
+  if(typeof fbScheduleSave === "function") fbScheduleSave();
+}
 
 /* ---------- индекс заданий (uid) ---------- */
 const QINDEX = {};
@@ -68,32 +79,67 @@ function skinEmoji(){ return (SHOP_SKINS.find(s=>s.id===S.skin)||SHOP_SKINS[0]).
 
 /* =========================================================
    ЗВУКИ (WebAudio, без файлов)
+   Уровни: off (тишина) · normal (главные) · full (все)
+   Темы: sea (морская) · classic (классическая)
 ========================================================= */
 let AC = null;
+function _ctx(){ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); return AC; }
 function tone(freq, dur, delay=0, type="sine", vol=0.16){
   try{
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    const t0 = AC.currentTime + delay;
-    const o = AC.createOscillator(), g = AC.createGain();
+    const ac=_ctx(), t0 = ac.currentTime + delay;
+    const o = ac.createOscillator(), g = ac.createGain();
     o.type = type; o.frequency.value = freq;
     g.gain.setValueAtTime(vol, t0);
     g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-    o.connect(g); g.connect(AC.destination);
+    o.connect(g); g.connect(ac.destination);
     o.start(t0); o.stop(t0 + dur + 0.02);
-  }catch(e){/* звук недоступен — молчим */}
+  }catch(e){/* звук недоступен */}
 }
+function sweep(f1, f2, dur, delay=0, type="sine", vol=0.14){
+  try{
+    const ac=_ctx(), t0 = ac.currentTime + delay;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f1, t0);
+    o.frequency.exponentialRampToValueAtTime(Math.max(f2,20), t0 + dur);
+    g.gain.setValueAtTime(vol, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  }catch(e){}
+}
+
+const SFX_CLASSIC = {
+  correct(){ tone(523,.12); tone(784,.16,.09); },
+  wrong(){ tone(180,.25,0,"sawtooth",.1); },
+  click(){ tone(880,.05,0,"triangle",.08); },
+  select(){ tone(660,.04,0,"triangle",.06); },
+  coin(){ tone(1319,.07,0,"square",.07); tone(1760,.1,.07,"square",.07); },
+  level(){ [523,659,784,1047].forEach((f,i)=>tone(f,.14,i*.09)); },
+  finish(){ [392,523,659,784,1047].forEach((f,i)=>tone(f,.18,i*.1)); },
+  life(){ tone(300,.18,0,"sawtooth",.1); tone(220,.25,.12,"sawtooth",.1); },
+  tick(){ tone(1000,.04,0,"square",.05); },
+  nav(){ tone(740,.05,0,"triangle",.06); }
+};
+const SFX_SEA = {
+  correct(){ sweep(350,900,.13); sweep(520,1250,.13,.09); },      // пузырьки вверх
+  wrong(){ sweep(240,70,.32,0,"sine",.13); },                      // буль вниз
+  click(){ sweep(600,950,.05,0,"sine",.07); },                     // капля
+  select(){ sweep(500,780,.04,0,"sine",.05); },
+  coin(){ sweep(1000,1900,.09,0,"sine",.09); sweep(1300,2200,.08,.08,"sine",.07); },
+  level(){ sweep(150,430,.5,0,"sine",.13); sweep(430,260,.5,.5,"sine",.11); }, // кит
+  finish(){ sweep(200,420,.25); sweep(300,650,.25,.18); sweep(450,950,.3,.36); },
+  life(){ sweep(420,110,.38,0,"sine",.12); },
+  tick(){ tone(950,.035,0,"sine",.05); },
+  nav(){ sweep(450,650,.05,0,"sine",.05); }
+};
+const SFX_EXTRA = new Set(["click","select","tick","nav"]); // играют только в режиме «все звуки»
 function sfx(name){
-  if(!S.sound) return;
-  switch(name){
-    case "correct": tone(523,.12); tone(784,.16,.09); break;
-    case "wrong":   tone(180,.25,0,"sawtooth",.1); break;
-    case "click":   tone(880,.05,0,"triangle",.08); break;
-    case "coin":    tone(1319,.07,0,"square",.07); tone(1760,.1,.07,"square",.07); break;
-    case "level":   [523,659,784,1047].forEach((f,i)=>tone(f,.14,i*.09)); break;
-    case "finish":  [392,523,659,784,1047].forEach((f,i)=>tone(f,.18,i*.1)); break;
-    case "life":    tone(300,.18,0,"sawtooth",.1); tone(220,.25,.12,"sawtooth",.1); break;
-    case "tick":    tone(1000,.04,0,"square",.05); break;
-  }
+  const lvl = S.soundLevel || "normal";
+  if(lvl === "off") return;
+  if(lvl === "normal" && SFX_EXTRA.has(name)) return;
+  const bank = S.soundTheme === "classic" ? SFX_CLASSIC : SFX_SEA;
+  bank[name] && bank[name]();
 }
 
 /* ---------- конфетти ---------- */
@@ -190,9 +236,16 @@ function renderHUD(){
   $("#hud-coins").textContent = S.coins;
   $("#hud-streak").textContent = S.streak.count;
   $("#hud-skin").textContent = skinEmoji();
-  $("#hud-sound").textContent = S.sound ? "🔊" : "🔇";
+  const icons = { off:"🔇", normal:"🔉", full:"🔊" };
+  $("#hud-sound").textContent = icons[S.soundLevel] || "🔉";
+  $("#hud-sound").title = "Звук: " + ({off:"выкл",normal:"обычный",full:"все звуки"}[S.soundLevel]||"обычный");
 }
-$("#hud-sound").onclick = ()=>{ S.sound=!S.sound; save(); renderHUD(); if(S.sound) sfx("click"); };
+$("#hud-sound").onclick = ()=>{
+  S.soundLevel = S.soundLevel==="off" ? "normal" : S.soundLevel==="normal" ? "full" : "off";
+  save(); renderHUD();
+  if(S.soundLevel!=="off") sfx("correct");
+  toast("Звук: " + ({off:"выключен 🔇",normal:"обычный 🔉",full:"все звуки 🔊"}[S.soundLevel]));
+};
 
 const VIEWS = ["auth","dash","map","theory","lesson","result","stats","ach","shop","rating","train","marathon","entry","cheats","settings"];
 function show(view){
@@ -576,7 +629,8 @@ function renderQuestion(){
   }
   const badge = L.inReview ? `<span class="q-review-badge">🔁 Работа над ошибками</span><br>` : "";
   card.insertAdjacentHTML("beforeend",
-    `${badge}<div class="q-type">${meta}</div><div class="q-text">${esc(q.q)}</div>`);
+    `${badge}<div class="q-type">${meta}</div><div class="q-text">${esc(q.q)}</div>` +
+    (q.visual ? `<div class="q-visual">${q.visual}</div>` : ""));
 
   const R = { get:null };
   if(q.type==="single" || q.type==="tf") renderSingle(card,q,R);
@@ -604,7 +658,7 @@ function renderSingle(card,q,R){
   options.forEach((o,i)=>{
     const b = document.createElement("button");
     b.className="opt"; b.textContent=o;
-    b.onclick=()=>{ sel=i; opts.querySelectorAll(".opt").forEach((x,k)=>x.classList.toggle("sel",k===i)); };
+    b.onclick=()=>{ sel=i; sfx("select"); opts.querySelectorAll(".opt").forEach((x,k)=>x.classList.toggle("sel",k===i)); };
     opts.appendChild(b);
   });
   card.appendChild(opts);
@@ -624,6 +678,7 @@ function renderMulti(card,q,R){
     const b=document.createElement("button");
     b.className="opt"; b.textContent="☐ "+o;
     b.onclick=()=>{
+      sfx("select");
       sel.has(i)?sel.delete(i):sel.add(i);
       b.classList.toggle("sel", sel.has(i));
       b.textContent=(sel.has(i)?"☑ ":"☐ ")+o;
@@ -676,7 +731,7 @@ function renderMatch(card,q){
   const Lb=[], Rb=[];
   left.forEach(txt=>{
     const b=document.createElement("button"); b.className="opt"; b.textContent=txt;
-    b.onclick=()=>{ selL=txt; Lb.forEach(x=>x.classList.toggle("sel",x===b)); };
+    b.onclick=()=>{ selL=txt; sfx("select"); Lb.forEach(x=>x.classList.toggle("sel",x===b)); };
     Lb.push(b);
   });
   right.forEach(txt=>{
@@ -716,6 +771,7 @@ function renderOrder(card,q,R){
     const b=document.createElement("button"); b.className="opt";
     b.innerHTML=`<span class="n"></span>${esc(txt)}`;
     b.onclick=()=>{
+      sfx("select");
       if(picked.includes(txt)){
         picked.splice(picked.indexOf(txt),1);
         b.classList.remove("sel");
@@ -1267,13 +1323,33 @@ function goRating(){
 }
 
 /* =========================================================
-   НАСТРОЙКИ: звук, экспорт/импорт, сброс
+   НАСТРОЙКИ: звук, облако, экспорт/импорт, сброс
 ========================================================= */
 function goSettings(){
-  $("#set-sound").textContent = "Звук: " + (S.sound ? "вкл 🔊" : "выкл 🔇");
+  // громкость
+  const lv = $("#set-sound-level"); lv.innerHTML = "";
+  [["off","🔇 Без звука"],["normal","🔉 Обычные"],["full","🔊 Все звуки"]].forEach(([v,t])=>{
+    const b=document.createElement("button");
+    b.className="pill"+(S.soundLevel===v?" on":"");
+    b.textContent=t;
+    b.onclick=()=>{ S.soundLevel=v; save(); renderHUD(); goSettings(); if(v!=="off") sfx("correct"); };
+    lv.appendChild(b);
+  });
+  // тема
+  const th = $("#set-sound-theme"); th.innerHTML = "";
+  [["sea","🌊 Морская"],["classic","🎹 Классическая"]].forEach(([v,t])=>{
+    const b=document.createElement("button");
+    b.className="pill"+(S.soundTheme===v?" on":"");
+    b.textContent=t;
+    b.onclick=()=>{ S.soundTheme=v; save(); goSettings(); sfx("finish"); };
+    th.appendChild(b);
+  });
+  $("#set-sound-test").onclick=()=>{
+    ["correct","coin","wrong","level"].forEach((n,i)=>setTimeout(()=>sfx(n), i*600));
+  };
+  if(typeof fbRenderUI === "function") fbRenderUI();
   show("settings");
 }
-$("#set-sound").onclick=()=>{ S.sound=!S.sound; save(); renderHUD(); goSettings(); if(S.sound) sfx("correct"); };
 
 $("#set-export").onclick=()=>{
   const blob = new Blob([JSON.stringify(S)], {type:"application/json"});
@@ -1322,4 +1398,5 @@ $("#set-reset").onclick=()=>{
 renderAuth();
 renderHUD();
 checkStreakBroken();
+if(typeof fbInit === "function") fbInit();
 if(S.user) goDash(); else show("auth");
