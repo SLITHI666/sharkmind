@@ -15,13 +15,13 @@
 "use strict";
 
 const FIREBASE_CONFIG = {
-  apiKey:            "ВСТАВЬ_СЮДА_apiKey",
-  authDomain:        "ВСТАВЬ_СЮДА_authDomain",
-  projectId:         "ВСТАВЬ_СЮДА_projectId",
-  storageBucket:     "ВСТАВЬ_СЮДА_storageBucket",
-  messagingSenderId: "ВСТАВЬ_СЮДА_messagingSenderId",
-  appId:             "ВСТАВЬ_СЮДА_appId"
-};
+  apiKey: "AIzaSyDkwkQf99SaxHurUI7PAtFmzLq1ch8qXtQ",
+  authDomain: "sharkmind-6f7c3.firebaseapp.com",
+  projectId: "sharkmind-6f7c3",
+  storageBucket: "sharkmind-6f7c3.firebasestorage.app",
+  messagingSenderId: "721357734163",
+  appId: "1:721357734163:web:aba96a24488c3b00ff5ae6",
+ };
 
 const FB = { ready:false, user:null, db:null, timer:null, lastSync:null };
 
